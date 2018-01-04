@@ -1,15 +1,18 @@
-import sys, csv, os.path, datetime
-from joblib import Parallel, delayed                    #for Parallel computing
-import random
+import os
+import shutil
+import tempfile
+
+# Set up multiprocessing enviroment
+import multiprocessing
+
+from joblib import load, dump, Parallel, delayed
+from joblib import Parallel, delayed
 import numpy as np
 import scipy.stats as scistats
 
-from math import floor, ceil
 from simulateLogNormal import simulateLogNormal
 from simulateEffect import effect_cohen_d
 from scoreResults import *
-# Set up multiprocessing enviroment
-import multiprocessing
 
 
 def power_analysis(data, effect_size, sample_size, alpha=0.05, model='ANOVA', fakedata_size=5000, n_repeats=10):
@@ -22,39 +25,54 @@ def power_analysis(data, effect_size, sample_size, alpha=0.05, model='ANOVA', fa
     :param fakeData_size:
     :param n_repeats:
     :return:
-    """
 
+    """
     try:
-        # Check if the maximum sample size does not exceed the requested number of simulated samples
+
+        # Check if the maximum sample sizes not exceed the requested number of simulated samples
         # TODO: purge this and add sample generation beforehand maybe?
+
         if 2 * max(sample_size) >= fakedata_size:
             fakedata_size = 2 * max(sample_size) + 500
 
         n_vars = data.shape[1]
-
-
         # Generate the simulated data
 
         ##Simulation of a new data set based on multivariate normal distribution
         simulated_data, correlation_matrix = simulateLogNormal(data, 'Estimate', fakedata_size)
 
         # prepare parallel engine
+        # n_jobs=-1 means using all CPUs or any other number>1 to specify the number of CPUs to use
+
         if multiprocessing.cpu_count() - 1 <= 0:
             cores = 1
         else:
             cores = multiprocessing.cpu_count()
 
-        output2 = Parallel(n_jobs=cores)(delayed(f_multiproc)(sampSizes, signThreshold, effectSizes, numVars, nRepeats, nSampSizes, nEffSizes,
-                                 Samples_seg, correlationMat_seg, ii) for ii in
-            range(cores))  # n_jobs=-1 means using all CPUs or any other number>1 to specify the number of CPUs to use
+        # Generate a shared memory array to avoid duplicating the simulated data
+        temp_folder = tempfile.mkdtemp()
+        data_fname = os.path.join(temp_folder, 'simdata_mmap.mmap')
 
-        ## for ii in range(numVars):
-        ## f_multiproc(ii)
-        ##pass the results to output
-        output = np.array([])
-        output = np.array(output2[0])
-        for ii in range(1, cores):
-            output = np.append(output, output2[ii], axis=0)
+        if os.path.exists(data_fname):
+            os.unlink(data_fname)
+        dump(simulated_data, data_fname)
+        simdata_memmap = load(data_fname, mmap_mode='r+')
+
+        # Run the simulation in parallel - each core will handle 1 variable
+
+        output = Parallel(n_jobs=cores)(delayed(_anova_simulation)(data=simdata_memmap, variable=variable,
+                                                                   effect_size=effect_size,
+                                                                   sample_size=sample_size,
+                                                                   alpha=alpha, n_repeats=n_repeats,
+                                                                   correlation=correlation_matrix[:, variable],
+                                                                   corr_thresh=0.8) for variable in range(n_vars))
+
+        # Remove the temporary directory used to
+        # store the memmaps
+        try:
+            shutil.rmtree(temp_folder)
+        except OSError:
+            pass
         return None
 
     except TypeError as terp:
@@ -64,7 +82,7 @@ def power_analysis(data, effect_size, sample_size, alpha=0.05, model='ANOVA', fa
     except Exception as exp:
         raise exp
 
-def _anova_simulation(data, variable, effect_size, sample_size, alpha=0.05, n_repeats=15, correlation=None, corr_thresh=0.8):
+def _anova_simulation(data, variable, effect_size, sample_size, alpha=0.05, n_repeats=15, correlation=None, corr_thresh=0.8, modification_type='t'):
     try:
 
         metrics = ['True Positive Rate', 'False Positve Rate', 'True Negative Rate', 'False Negative Rate',
@@ -77,29 +95,34 @@ def _anova_simulation(data, variable, effect_size, sample_size, alpha=0.05, n_re
 
         for eff_idx, curr_effect in enumerate(effect_size):
             for ssize_idx, curr_ssize in enumerate(sample_size):
-                for repidx, curr_repeat in enumerate(n_repeats):
+                for rep_idx in range(n_repeats):
 
                     # Select samples to use
                     ## Select a subset of the simulated spectra
                     mod_data = np.random.choice(data.shape[0], 2 * curr_ssize)
 
                     # Modify only variables above a certain threshold of correlation
-                    var_to_mod = np.where(abs(correlation) >= corr_thresh)[0]
+                    var_to_mod = np.zeros(n_vars)
+                    var_to_mod[variable] = 1
+                    var_to_mod |= np.where(abs(correlation) >= corr_thresh)[0]
+
                     mod_data = effect_cohen_d(mod_data, curr_effect, which_vars=var_to_mod,
-                                              which_samples=range(curr_ssize), weight=correlation)
+                                              which_samples=range(curr_ssize), standardized=True,
+                                              noise=0, weight=correlation)
 
+                    # P-vals
+                    pvals = scistats.f_oneway(mod_data[np.arange(curr_ssize), :],
+                                              mod_data[np.arange(curr_ssize, 2 * curr_ssize), :])[1]
 
+                    expected_hits = np.zeros(n_vars)
+                    expected_hits[var_to_mod] = 1
 
-                    np.apply_along_axis(scistats.f_oneway, )
-                    for var2check in range(0, numVars):
-                        tempSamples1 = []
-                        tempSamples2 = []
-                        for i in range(0, len(SelSamples)):
-                            if (GroupId[i][0] == 1):
-                                tempSamples1.append(SelSamples[i][var2check])
-                            if (GroupId[i][0] == 2):
-                                tempSamples2.append(SelSamples[i][var2check])
-                        p[0][var2check] = scistats.f_oneway(tempSamples1, tempSamples2)[1]
+                    result_vector = np.apply_along_axis(scistats.f_oneway, mod_data)
+                    scored_res = scoreResults(result_vector=1, expected_hits=expected_hits,  weight_vector=correlation,
+                                              alpha=alpha, weighting_scheme=corr_thresh)
+
+                    for key in scored_res:
+                        results[key][eff_idx, ssize_idx, curr_effect, rep_idx] = scored_res[key]
 
         return results
     except TypeError as terp:
