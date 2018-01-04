@@ -22,10 +22,12 @@ def effect_cohen_d(x, effect_size, which_vars=0, which_samples=0, standardized=T
     try:
 
         # if float, which_vars is interpreted as a proportion of variables, randomly selected
-        if type(which_vars) == float:
+        if isinstance(which_vars, float):
             n_vars = which_samples * x.shape[1]
             which_vars = np.random.choice(x.shape[1], n_vars)
-
+        # check this so that a float effect size can be used
+        if effect_size is float:
+            pass
         # Use a standardized effect size
         if standardized is True:
             effect_size *= np.std(x[:, which_vars], axis=0)
@@ -34,7 +36,7 @@ def effect_cohen_d(x, effect_size, which_vars=0, which_samples=0, standardized=T
             effect_size *= weight
 
         # Detect if noise is constant or a covariance matrix
-        if type(noise) == np.ndarray:
+        if isinstance(noise, np.ndarray):
             noise = np.dot(np.random.randn(np.array(which_samples).size, np.array(which_vars).size), noise)
 
         # Add the effect and generate the output matrix

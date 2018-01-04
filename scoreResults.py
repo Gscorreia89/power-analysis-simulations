@@ -45,7 +45,7 @@ def scoreResults(result_vector, expected_hits, weight_vector, alpha=0.05, weight
             tn *= np.abs(weight_vector)
 
         # weight by single vector
-        elif type(weighting_scheme) is float:
+        elif type(weighting_scheme) is float and weight_vector is not None:
             # check which parts of
             tp = tp | (abs(weight_vector) >= weighting_scheme)
             fp = fp | (abs(weight_vector) <= weighting_scheme)
@@ -66,6 +66,7 @@ def scoreResults(result_vector, expected_hits, weight_vector, alpha=0.05, weight
         # False discovery and false omission rate
         fdr = 1 - ppv
         ndr = 1 - npv
+
         # Accuracy and F1 score
         accuracy = (tp.sum() + tn.sum()) / (fp.sum() + tp.sum() + tn.sum() + fn.sum())
         f1 = 2 * ((ppv*tpr) / (ppv + tpr))

@@ -82,31 +82,50 @@ def power_analysis(data, effect_size, sample_size, alpha=0.05, model='ANOVA', fa
     except Exception as exp:
         raise exp
 
-def _anova_simulation(data, variable, effect_size, sample_size, alpha=0.05, n_repeats=15, correlation=None, corr_thresh=0.8, modification_type='t'):
+
+def _anova_simulation(data, variable, effect_size, sample_size, alpha=0.05, n_repeats=15, correlation=None,
+                      corr_thresh=0.8, modification_type='t'):
+    """
+
+    :param data:
+    :param variable:
+    :param effect_size:
+    :param sample_size:
+    :param alpha:
+    :param n_repeats:
+    :param correlation:
+    :param corr_thresh:
+    :param modification_type:
+    :return:
+    """
     try:
 
         metrics = ['True Positive Rate', 'False Positve Rate', 'True Negative Rate', 'False Negative Rate',
          'Positive Predictive Value', 'Negative Predictive Value', 'False Discovery Rate', 'False Omission Rate',
         'Accuracy', 'F1']
 
-        results = dict.fromkeys(metrics, np.zeros((effect_size.size, sample_size.size, n_repeats)))
+        results = dict.fromkeys(metrics)
+        for key in results.keys():
+            results[key] = np.zeros((effect_size.size, sample_size.size, n_repeats))
 
         n_vars = data.shape[1]
 
-        for eff_idx, curr_effect in enumerate(effect_size):
-            for ssize_idx, curr_ssize in enumerate(sample_size):
+        for eff_idx, curr_effect in np.ndenumerate(effect_size):
+            for ssize_idx, curr_ssize in np.ndenumerate(sample_size):
                 for rep_idx in range(n_repeats):
 
                     # Select samples to use
                     ## Select a subset of the simulated spectra
-                    mod_data = np.random.choice(data.shape[0], 2 * curr_ssize)
+                    mod_data = np.copy(data[np.random.choice(data.shape[0], 2 * curr_ssize), :])
 
                     # Modify only variables above a certain threshold of correlation
-                    var_to_mod = np.zeros(n_vars)
+                    var_to_mod = np.zeros(n_vars, dtype='int')
                     var_to_mod[variable] = 1
-                    var_to_mod |= np.where(abs(correlation) >= corr_thresh)[0]
 
-                    mod_data = effect_cohen_d(mod_data, curr_effect, which_vars=var_to_mod,
+                    if correlation is not None:
+                        var_to_mod |= abs(correlation) >= corr_thresh
+
+                    mod_data = effect_cohen_d(mod_data, curr_effect, which_vars=var_to_mod.astype(int),
                                               which_samples=range(curr_ssize), standardized=True,
                                               noise=0, weight=correlation)
 
@@ -114,15 +133,14 @@ def _anova_simulation(data, variable, effect_size, sample_size, alpha=0.05, n_re
                     pvals = scistats.f_oneway(mod_data[np.arange(curr_ssize), :],
                                               mod_data[np.arange(curr_ssize, 2 * curr_ssize), :])[1]
 
-                    expected_hits = np.zeros(n_vars)
+                    expected_hits = np.zeros(n_vars, dtype='int')
                     expected_hits[var_to_mod] = 1
 
-                    result_vector = np.apply_along_axis(scistats.f_oneway, mod_data)
                     scored_res = scoreResults(result_vector=1, expected_hits=expected_hits,  weight_vector=correlation,
                                               alpha=alpha, weighting_scheme=corr_thresh)
 
-                    for key in scored_res:
-                        results[key][eff_idx, ssize_idx, curr_effect, rep_idx] = scored_res[key]
+                    for key in scored_res.keys():
+                        results[key][eff_idx, ssize_idx, rep_idx] = scored_res[key]
 
         return results
     except TypeError as terp:
@@ -131,6 +149,8 @@ def _anova_simulation(data, variable, effect_size, sample_size, alpha=0.05, n_re
         raise verr
     except Exception as exp:
         raise exp
+
+"""
 
 def f_multiproc(sampSizes, signThreshold, effectSizes, numVars, nRepeats, nSampSizes, nEffSizes, Samples_seg, correlationMat_seg, currCore):
 
@@ -357,3 +377,4 @@ def f_multiproc(sampSizes, signThreshold, effectSizes, numVars, nRepeats, nSampS
 
 if __name__=="__main__":
     PCalc_2Group(data, EffectSizes, SampSizes, SignThreshold, nSimSamp, nRepeat)			# run the main function
+"""
