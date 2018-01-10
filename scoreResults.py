@@ -1,6 +1,10 @@
 import sys
 import numpy as np
 
+score_metrics = ['True Positive Rate', 'False Positive Rate', 'True Negative Rate', 'False Negative Rate',
+           'Positive Predictive Value', 'Negative Predictive Value', 'False Discovery Rate', 'False Omission Rate',
+           'Accuracy', 'F1']
+
 
 def scoreResults(result_vector, expected_hits, weight_vector, alpha=0.05, weighting_scheme=1):
     """
@@ -10,6 +14,7 @@ def scoreResults(result_vector, expected_hits, weight_vector, alpha=0.05, weight
     False Positive Rate (FPR), False Negative Rate (FNR), Positive predictive Value (PPV),
     Negative Predictive Value (NPV), False Discovery Rate (FDR), False Omission rate (FOR), Accuracy and F1 Score.
 
+    Different weighting schemes are possible.
     :param numpy.ndarray result_vector: Vector with the test statistic for each variable.
     :param numpy.ndarray expected_hits: Vector of 0/1 or Boolean values. 1/True marks which variables are expected
     as hits, 0/False as non-hits.
@@ -72,7 +77,7 @@ def scoreResults(result_vector, expected_hits, weight_vector, alpha=0.05, weight
         f1 = 2 * ((ppv*tpr) / (ppv + tpr))
 
         score_dict = {'True Positive Rate': tpr,
-                      'False Positve Rate': fpr,
+                      'False Positive Rate': fpr,
                       'True Negative Rate': tnr,
                       'False Negative Rate': fnr,
                       'Positive Predictive Value': ppv,
