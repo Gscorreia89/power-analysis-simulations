@@ -94,13 +94,17 @@ def _anova_oneway_simulation(data, variable, effect_size, sample_size, alpha=0.0
     :param sample_size:
     :param alpha:
     :param n_repeats:
-    :param correlation:
+    :param correlation: Can be
     :param corr_thresh:
     :param modification_type:
     :return:
     """
 
     try:
+
+        if modification_type not in ['correlation', 'single', 'proportion', 'correlation_weighted']:
+            raise ValueError('modification_type argument not supported')
+
         # get the list of metrics calculated in scoreResults and update
         results = dict.fromkeys(score_metrics)
         for key in results.keys():
@@ -128,10 +132,9 @@ def _anova_oneway_simulation(data, variable, effect_size, sample_size, alpha=0.0
 
                     expected_hits = var_to_mod
 
-
                     mod_data = effect_cohen_d(mod_data, curr_effect, which_vars=var_to_mod,
                                               which_samples=range(curr_ssize), standardized=True,
-                                              noise=0, weight=correlation)
+                                              noise=0, weight=None)
 
                     # P-values for the one-way ANOVA
                     pvals = scistats.f_oneway(mod_data[np.arange(curr_ssize), :],

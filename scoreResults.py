@@ -6,7 +6,7 @@ score_metrics = ['True Positive Rate', 'False Positive Rate', 'True Negative Rat
            'Accuracy', 'F1']
 
 
-def scoreResults(result_vector, expected_hits, weight_vector, alpha=0.05, weighting_scheme=1):
+def score_confusionmetrics(result_vector, expected_hits, weight_vector, alpha=0.05, weighting_scheme=1):
     """
 
     Function that calculates performance metrics from an analysis.
@@ -22,7 +22,7 @@ def scoreResults(result_vector, expected_hits, weight_vector, alpha=0.05, weight
     :param float alpha: Significance threshold or cutoff for the result_vector, to calculate positives and negatives.
     :param float or numpy.ndarray weighting_scheme: How to weight each variable/test for the calculation of statistics.
     If float, all values of weight vector >= are considered as expected positives and everything else as
-    expected negatives. If numpy.ndarray, the each analysis is multiplied by its corresponding weight
+    expected negatives. If numpy.ndarray, then each analysis is multiplied by its corresponding weight
     :return: Dictionary with calculated statistics.
     :rtype: dict
     """
@@ -43,11 +43,18 @@ def scoreResults(result_vector, expected_hits, weight_vector, alpha=0.05, weight
         tn = non_hits & ~expected_hits
 
         # Weight the results vectors
-        if weighting_scheme is 'Weight':
+        if weighting_scheme is 'Weight' and weight_vector.shape[0] == 1:
             tp *= np.abs(weight_vector)
             fp *= np.abs(weight_vector)
             fn *= np.abs(weight_vector)
             tn *= np.abs(weight_vector)
+
+        elif weighting_scheme is 'Weight' and weight_vector.shape > 1:
+            max_corr = np.max(np.abs(weight_vector), axis=0)
+            tp *= max_corr
+            fp *= max_corr
+            fn *= max_corr
+            tn *= max_corr
 
         # weight by single vector
         elif type(weighting_scheme) is float and weight_vector is not None:
@@ -97,6 +104,46 @@ def scoreResults(result_vector, expected_hits, weight_vector, alpha=0.05, weight
         raise exp
 
 
-if __name__=="__main__":
+def score_type_sm(estimated_effect, expected_effects, significant=None, weight_vector=None, weighting_scheme=1):
+    """
+
+    Scoring of Type S and Type M errors in estimates.
+
+    :param estimated_effect:
+    :param expected_effects:
+    :param significant:
+    :param weight_vector:
+    :param weighting_scheme:
+    :return:
+    """
+    try:
+        results = dict()
+        type_s_error = np.sign(estimated_effect) != np.sign(expected_effects)
+
+        type_m_error = (estimated_effect - expected_effects)
+
+        # Proportion of type S error
+        type_s_error_rate = type_s_error.sum()/type_s_error.size
+        exageration_ratio = np.mean(np.abs(type_m_error), axis=0)
+
+        return results
+
+    except TypeError as terr:
+        raise terr
+    except ValueError as verr:
+        raise verr
+    except Exception as exp:
+        raise exp
+
+
+def score_bias():
+    """
+    Estimate bias from real effect
+    :return:
+    """
+    return NotImplementedError
+
+
+#if __name__=="__main__":
     # Run the score Results function
-    scoreResults(sys.argv[1:])
+    #coreResults(sys.argv[1:])

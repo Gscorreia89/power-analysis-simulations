@@ -25,9 +25,7 @@ def effect_cohen_d(x, effect_size, which_vars=0, which_samples=0, standardized=T
         if isinstance(which_vars, float):
             n_vars = which_samples * x.shape[1]
             which_vars = np.random.choice(x.shape[1], n_vars)
-        # check this so that a float effect size can be used
-        if effect_size is float:
-            pass
+
         # Use a standardized effect size
         if standardized is True:
             effect_size *= np.std(x[:, which_vars], axis=0)
@@ -38,7 +36,8 @@ def effect_cohen_d(x, effect_size, which_vars=0, which_samples=0, standardized=T
         # Detect if noise is constant or a covariance matrix
         if isinstance(noise, np.ndarray):
             noise = np.dot(np.random.randn(np.array(which_samples).size, np.array(which_vars).size), noise)
-
+        else:
+            noise = np.random.randn(np.array(which_samples).size, np.array(which_vars).size) * noise
         # Add the effect and generate the output matrix
         x_modified = x
         x_modified[np.ix_(which_samples, which_vars)] = x_modified[np.ix_(which_samples, which_vars)] \
@@ -188,7 +187,7 @@ def effect_multivariate_regression_model(x, effect_size_beta, effect_size_r2=Non
                                          which_vars=0, which_samples=0, noise=0, standardized=True, weight=None):
     """
 
-    Generate an artificial y variable to simulate a set of multivariate linear regression analysos.
+    Generate an artificial y variable to simulate a set of multivariate linear regression analysis.
     The simulated y variable is generated using the desired regression coefficients and noise (epsilon) or a fixed
     r2 value (epsilon is automatically calculated).
 
@@ -270,6 +269,11 @@ def effect_pls_da_model(x, weights, scores, mode='r2y', noise=1):
 
 
 def effect_pls_canonical_model(x, x_weights, t_scores, y_weights, u_scores, mode='r2y', noise=1):
+    return None
+
+
+def effect_gaussian_noise(x, which_vars=0, which_samples=0, standardized=True):
+
     return None
 
 
