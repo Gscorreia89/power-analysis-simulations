@@ -84,8 +84,9 @@ def _anova_oneway_simulation(data, variables, effect_size, sample_size, alpha=0.
                     if modification_type is 'proportion':
                         pass  # check which variables where actually modified in proportion case
 
-                    # recalculate the correlation following the modification
+                    # recalculate the correlation following the modification, to use in scoring
                     corr_postmod = np.corrcoef(mod_data)[:, var_to_mod]
+
                     # Would it be possible to pass a model selection criteria?
                     # P-values for the one-way ANOVA
                     pvals = scistats.f_oneway(mod_data[np.arange(curr_ssize), :],
@@ -94,7 +95,7 @@ def _anova_oneway_simulation(data, variables, effect_size, sample_size, alpha=0.
                     scored_res = score_metrics(result_vector=pvals, expected_hits=expected_hits,
                                                weight_vector=corr_postmod,
                                                alpha=alpha, weighting_threshold=weight_threshold,
-                                               weighting_scheme=['correlation_' if m])
+                                               weighting_scheme=['correlation_' if modification_type == 'correlation'])
 
                     for key in scored_res.keys():
                         results[key][eff_idx, ssize_idx, rep_idx] = scored_res[key]
