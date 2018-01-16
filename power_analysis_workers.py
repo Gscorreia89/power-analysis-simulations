@@ -82,7 +82,7 @@ def _anova_oneway_simulation(data, variables, effect_size, sample_size, alpha=0.
                                                   noise=0, weight=None)
 
                     if modification_type is 'proportion':
-                        pass  # check which variables where actually modified in proportion case
+                        np.any(mod_data != data, axis=0)  # check which variables where actually modified in proportion case
 
                     # recalculate the correlation following the modification, to use in scoring
                     corr_postmod = np.corrcoef(mod_data)[:, var_to_mod]
