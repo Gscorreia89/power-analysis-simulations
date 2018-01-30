@@ -14,6 +14,11 @@ from simulateLogNormal import simulateLogNormal
 from simulateEffect import effect_cohen_d, effect_regression_model
 from scoreResults import score_metrics
 
+"""
+Code templates for each type of simulation, containing data selection, effect size addition or outcome simulation, 
+analysis with each specific model and scoring, for specific effect and sample size combinations.
+"""
+
 
 def _anova_oneway_simulation(data, variables, effect_size, sample_size, alpha=0.05, n_repeats=15, weight=None,
                              weight_threshold=0.8, modification_type='correlation', class_balance=0.5):
@@ -95,7 +100,7 @@ def _anova_oneway_simulation(data, variables, effect_size, sample_size, alpha=0.
                     scored_res = score_metrics(result_vector=pvals, expected_hits=expected_hits,
                                                weight_vector=corr_postmod,
                                                alpha=alpha, weighting_threshold=weight_threshold,
-                                               weighting_scheme=['correlation_' if modification_type == 'correlation'])
+                                               weighting_scheme=modification_type)
 
                     for key in scored_res.keys():
                         results[key][eff_idx, ssize_idx, rep_idx] = scored_res[key]

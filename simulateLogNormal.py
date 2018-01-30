@@ -60,5 +60,7 @@ def simulateLogNormal(data, covtype, nsamples):
 # add simulate pca
 # add simulate kernel
 # simulate zero_infl
+
+
 if __name__ == "__main__":
     simData, corrMatrix = simulateLogNormal(sys.argv[1:])
