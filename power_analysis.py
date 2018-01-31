@@ -16,16 +16,20 @@ from power_analysis_workers import _anova_oneway_simulation
 from scoreResults import score_confusionmetrics
 
 
-def power_analysis(data, effect_size, sample_size, alpha=0.05, model='ANOVA', fakedata_size=5000, n_repeats=10):
+def power_analysis(data, effect_size, sample_size, alpha=0.05, model='ANOVA', simmodel = 'lognormal',
+                   fakedata_size=5000, n_repeats=10, **kwargs):
     """
 
-    :param data:
+    :param data: data matrix
     :param effect_size:
     :param sample_size:
     :param alpha:
+    :param model:
+    :param sim_model:
     :param fakeData_size:
     :param n_repeats:
     :return:
+    :rtype:
 
     """
     try:
@@ -39,7 +43,8 @@ def power_analysis(data, effect_size, sample_size, alpha=0.05, model='ANOVA', fa
         # Generate the simulated data
 
         ##Simulation of a new data set based on multivariate normal distribution
-        simulated_data, correlation_matrix = simulateLogNormal(data, 'Estimate', fakedata_size)
+        # add option here
+        simulated_data, correlation_matrix = simulateLogNormal(data, 'Estimate', fakedata_size, **kwargs)
 
         # prepare parallel engine
         # n_jobs=-1 means using all CPUs or any other number>1 to specify the number of CPUs to use
@@ -64,7 +69,7 @@ def power_analysis(data, effect_size, sample_size, alpha=0.05, model='ANOVA', fa
                                                                    sample_size=sample_size,
                                                                    alpha=alpha, n_repeats=n_repeats,
                                                                    correlation=correlation_matrix[:, variable],
-                                                                   corr_thresh=0.8) for variable in range(n_vars))
+                                                                   corr_thresh=0.8, **kwargs) for variable in range(n_vars))
 
         # Remove the temporary directory used to
         # store the memmaps
