@@ -12,7 +12,7 @@ import scipy.stats as scistats
 
 from simulateLogNormal import simulateLogNormal
 from simulateEffect import effect_cohen_d, effect_regression_model
-from scoreResults import score_metrics
+from scoreResults import score_confusionmetrics, score_metrics
 
 """
 Code templates for each type of simulation, containing data selection, effect size addition or outcome simulation, 
@@ -97,9 +97,9 @@ def _anova_oneway_simulation(data, variables, effect_size, sample_size, alpha=0.
                     pvals = scistats.f_oneway(mod_data[np.arange(curr_ssize), :],
                                               mod_data[np.arange(curr_ssize, 2 * curr_ssize), :])[1]
 
-                    scored_res = score_metrics(result_vector=pvals, expected_hits=expected_hits,
+                    scored_res = score_confusionmetrics(result_vector=pvals, expected_hits=expected_hits,
                                                weight_vector=corr_postmod,
-                                               alpha=alpha, weighting_threshold=weight_threshold,
+                                               alpha=alpha,
                                                weighting_scheme=modification_type)
 
                     for key in scored_res.keys():

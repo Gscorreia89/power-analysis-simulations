@@ -268,10 +268,6 @@ def effect_pls_da_model(x, weights, scores, mode='r2y', noise=1):
     return None
 
 
-def effect_pls_canonical_model(x, x_weights, t_scores, y_weights, u_scores, mode='r2y', noise=1):
-    return None
-
-
 def effect_gaussian_noise(x, which_vars=0, which_samples=0, standardized=True):
 
     return None

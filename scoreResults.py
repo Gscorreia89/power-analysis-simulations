@@ -49,7 +49,7 @@ def score_confusionmetrics(result_vector, expected_hits, weight_vector, alpha=0.
             fn *= np.abs(weight_vector)
             tn *= np.abs(weight_vector)
 
-        elif weighting_scheme is 'Weight' and weight_vector.shape > 1:
+        elif weighting_scheme is 'Weight' and weight_vector.ndim > 1:
             max_corr = np.max(np.abs(weight_vector), axis=0)
             tp *= max_corr
             fp *= max_corr
