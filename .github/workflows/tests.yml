@@ -4,6 +4,11 @@ on:
   push:
     branches: [master]
   pull_request:
+  # Monthly, to catch breakage from new releases of the dependencies
+  schedule:
+    - cron: '0 0 1 * *'
+  # Lets the workflow be started by hand from the Actions tab
+  workflow_dispatch:
 
 permissions:
   contents: read
