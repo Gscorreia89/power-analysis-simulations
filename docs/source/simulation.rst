@@ -8,7 +8,7 @@ simulated data and (unless ``return_correlation=False``) the correlation matrix 
 Which model to use
 ------------------
 
-``'lognormal'`` (:func:`~power_analysis_simulations.simulation.lognormal.simulateLogNormal`, default)
+``'lognormal'`` (:func:`~power_simulator.simulation.lognormal.simulateLogNormal`, default)
     Multivariate log-normal distribution: the logarithm of the data is simulated from a multivariate normal
     distribution with its mean and covariance. The fastest model, and suitable for positive, right-skewed
     data.
@@ -19,14 +19,14 @@ Which model to use
     close to 1 makes the simulated data practically normal and not log-normal. In that case rescale the
     data, set ``offset``, or use another model.
 
-``'zeroinflated'`` (:func:`~power_analysis_simulations.simulation.zero_inflated.simulateZeroInflated`)
+``'zeroinflated'`` (:func:`~power_simulator.simulation.zero_inflated.simulateZeroInflated`)
     For data without negative values where variables are exactly 0 in part of the samples (for example
     values below the limit of detection). Each variable is 0 with the proportion found in the data, and the
     values above 0 follow a generalised log-normal distribution. The correlation between variables is
     estimated taking the zeros into account. Fitting takes longer than the other models, with the number of
     pairs of variables which have zeros.
 
-``'kdecopula'`` (:func:`~power_analysis_simulations.simulation.kde_copula.simulateKDECopula`)
+``'kdecopula'`` (:func:`~power_simulator.simulation.kde_copula.simulateKDECopula`)
     The distribution of each variable is a kernel density estimate, so it can have any shape (for example
     two modes). For data without negative values the estimate is reflected at 0, so that no negative values
     are simulated, and the proportion of exact zeros of each variable is kept (``zero_inflated``). The
@@ -55,18 +55,18 @@ coefficient (which is larger with few samples and many variables).
 
 The log-normal and the kernel density models never calculate the variables by variables covariance matrix
 to simulate. The samples are drawn directly from the centred data, which gives exactly the same
-distribution and makes thousands of variables practical (see :func:`~power_analysis_simulations.simulation.copulas.covariance_factor`).
+distribution and makes thousands of variables practical (see :func:`~power_simulator.simulation.copulas.covariance_factor`).
 
 Dependence between variables
 ----------------------------
 
 ``copula='gaussian'`` (default) is the dependence of a multivariate normal distribution. With ``copula='t'``
 extreme values of different variables occur together more often. Its degrees of freedom are estimated from
-the data (:func:`~power_analysis_simulations.simulation.copulas.estimate_t_copula_df_from_data`) or set with ``copula_df``: small values mean
+the data (:func:`~power_simulator.simulation.copulas.estimate_t_copula_df_from_data`) or set with ``copula_df``: small values mean
 stronger dependence in the extremes, and large values approach the Gaussian copula.
 
 Adding effects
 --------------
 
-:func:`~power_analysis_simulations.effects.effect_cohen_d` adds an effect, as Cohen's d, to the variables and samples selected of
+:func:`~power_simulator.effects.effect_cohen_d` adds an effect, as Cohen's d, to the variables and samples selected of
 a data matrix. The matrix is modified in place.

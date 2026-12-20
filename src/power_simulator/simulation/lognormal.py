@@ -1,7 +1,7 @@
 import numpy as np
 from scipy.stats import norm, t as student_t
 
-from power_analysis_simulations.simulation.copulas import (check_copula, covariance_factor, draw_from_factor, estimate_t_copula_df_from_data,
+from power_simulator.simulation.copulas import (check_copula, covariance_factor, draw_from_factor, estimate_t_copula_df_from_data,
                      factor_covariance, factor_variance)
 
 

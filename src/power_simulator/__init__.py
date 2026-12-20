@@ -12,16 +12,16 @@ benchmark.
 """
 from importlib.metadata import PackageNotFoundError, version
 
-from power_analysis_simulations.analysis import power_analysis
-from power_analysis_simulations.workers import power_analysis_types
-from power_analysis_simulations.scoring import score_metrics, metric_interval
-from power_analysis_simulations.simulation import (simulateLogNormal, simulateZeroInflated, simulateKDECopula,
+from power_simulator.analysis import power_analysis
+from power_simulator.workers import power_analysis_types
+from power_simulator.scoring import score_metrics, metric_interval
+from power_simulator.simulation import (simulateLogNormal, simulateZeroInflated, simulateKDECopula,
                                                    fitZeroInflated, sampleZeroInflated, fitKDECopula,
                                                    sampleKDECopula)
-from power_analysis_simulations.plotting import plot_metric_heatmap, plot_metric_curve, plot_metric_spectrum
+from power_simulator.plotting import plot_metric_heatmap, plot_metric_curve, plot_metric_spectrum
 
 try:
-    __version__ = version('power-analysis-simulations')
+    __version__ = version('power-simulator')
 except PackageNotFoundError:
     # running from the source folder, without installing
     __version__ = 'unknown'

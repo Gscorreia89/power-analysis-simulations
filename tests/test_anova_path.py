@@ -3,11 +3,11 @@ import os
 import numpy as np
 import pytest
 
-from power_analysis_simulations.analysis import power_analysis
-from power_analysis_simulations.workers import _anova_oneway_simulation
-from power_analysis_simulations.scoring import score_confusionmetrics, score_metrics
-from power_analysis_simulations.effects import effect_cohen_d
-from power_analysis_simulations.simulation.lognormal import simulateLogNormal
+from power_simulator.analysis import power_analysis
+from power_simulator.workers import _anova_oneway_simulation
+from power_simulator.scoring import score_confusionmetrics, score_metrics
+from power_simulator.effects import effect_cohen_d
+from power_simulator.simulation.lognormal import simulateLogNormal
 
 DATA_FILE = os.path.join(os.path.dirname(__file__), os.pardir, 'TutorialData.csv')
 
@@ -175,14 +175,14 @@ def test_simulate_lognormal_offset_argument(tutorial_data):
 
 def test_zero_inflated_bivariate_cdf():
     from scipy.stats import multivariate_normal
-    from power_analysis_simulations.simulation.zero_inflated import _bivariate_normal_cdf
+    from power_simulator.simulation.zero_inflated import _bivariate_normal_cdf
     for h, k, rho in [(-1, -0.5, 0.9), (0.3, -1, -0.6), (1, 1, 0.5), (-0.2, 0.4, 0.0)]:
         expected = multivariate_normal([0, 0], [[1, rho], [rho, 1]]).cdf([h, k])
         assert _bivariate_normal_cdf(h, k, np.array([rho]))[0] == pytest.approx(expected, abs=1e-6)
 
 
 def test_zero_inflated_recovers_known_model():
-    from power_analysis_simulations.simulation.zero_inflated import fitZeroInflated, sampleZeroInflated
+    from power_simulator.simulation.zero_inflated import fitZeroInflated, sampleZeroInflated
     truth = {'zero_probability': np.array([0.0, 0.3, 0.6]), 'lam': np.array([0.0, 0.0, 0.5]),
              'mu': np.array([0.0, 1.0, 1.5]), 'sigma': np.array([0.5, 0.4, 0.3]),
              'correlation': np.array([[1, 0.6, -0.2], [0.6, 1, 0.5], [-0.2, 0.5, 1.0]])}
@@ -197,7 +197,7 @@ def test_zero_inflated_recovers_known_model():
 
 
 def test_zero_inflated_tutorial_data(tutorial_data):
-    from power_analysis_simulations.simulation.zero_inflated import simulateZeroInflated
+    from power_simulator.simulation.zero_inflated import simulateZeroInflated
     sim, corr = simulateZeroInflated(tutorial_data, 'Estimate', 20000, random_state=0)
     assert sim.shape == (20000, tutorial_data.shape[1])
     assert np.all(np.isfinite(sim)) and np.all(sim >= 0) and np.all(np.isfinite(corr))
@@ -212,7 +212,7 @@ def test_zero_inflated_tutorial_data(tutorial_data):
 
 
 def test_zero_inflated_degenerate_variables():
-    from power_analysis_simulations.simulation.zero_inflated import simulateZeroInflated
+    from power_simulator.simulation.zero_inflated import simulateZeroInflated
     rng = np.random.default_rng(0)
     data = np.exp(rng.normal(size=(60, 4)))
     data[:, 1] = 0            # always 0
@@ -237,7 +237,7 @@ def test_power_analysis_zero_inflated(tutorial_data):
 
 def test_kde_copula_distribution_function():
     from scipy.stats import gaussian_kde
-    from power_analysis_simulations.simulation.kde_copula import _bandwidth, _kde_distribution
+    from power_simulator.simulation.kde_copula import _bandwidth, _kde_distribution
     x = np.random.default_rng(0).normal(5, 2, 100)
     bandwidth = _bandwidth(x, 0.3)
     grid, cdf = _kde_distribution(x, bandwidth, False)
@@ -251,7 +251,7 @@ def test_kde_copula_distribution_function():
 
 def test_kde_copula_reproduces_margins_and_correlation():
     from scipy.stats import ks_2samp, spearmanr
-    from power_analysis_simulations.simulation.kde_copula import simulateKDECopula
+    from power_simulator.simulation.kde_copula import simulateKDECopula
     rng = np.random.default_rng(0)
     latent = rng.multivariate_normal([0, 0, 0], [[1, 0.7, -0.3], [0.7, 1, 0], [-0.3, 0, 1]], 1500)
     # a bimodal, a skewed and a normal variable with negative values
@@ -268,7 +268,7 @@ def test_kde_copula_reproduces_margins_and_correlation():
 
 
 def test_kde_copula_tutorial_data(tutorial_data):
-    from power_analysis_simulations.simulation.kde_copula import simulateKDECopula
+    from power_simulator.simulation.kde_copula import simulateKDECopula
     sim, corr = simulateKDECopula(tutorial_data, 'Estimate', 20000, random_state=0)
     assert np.all(np.isfinite(sim)) and np.all(sim >= 0) and np.all(np.isfinite(corr))
     assert np.allclose((sim == 0).mean(axis=0), (tutorial_data == 0).mean(axis=0), atol=0.02)
@@ -281,7 +281,7 @@ def test_kde_copula_tutorial_data(tutorial_data):
 
 
 def test_kde_copula_degenerate_variables_and_arguments():
-    from power_analysis_simulations.simulation.kde_copula import simulateKDECopula
+    from power_simulator.simulation.kde_copula import simulateKDECopula
     rng = np.random.default_rng(0)
     data = np.exp(rng.normal(size=(60, 4)))
     data[:, 1] = 0            # always 0
@@ -313,7 +313,7 @@ def _joint_tail_fraction(x, q=0.02):
 
 def test_t_copula_uniforms_and_df_estimation():
     from scipy.stats import norm
-    from power_analysis_simulations.simulation.copulas import copula_uniforms, estimate_t_copula_df, rank_uniforms
+    from power_simulator.simulation.copulas import copula_uniforms, estimate_t_copula_df, rank_uniforms
     correlation = np.array([[1, 0.6, 0.2, 0], [0.6, 1, 0.3, 0], [0.2, 0.3, 1, -0.5], [0, 0, -0.5, 1.0]])
     gaussian = copula_uniforms(correlation, 40000, 0)
     t_copula = copula_uniforms(correlation, 40000, 0, copula='t', df=4)
@@ -338,8 +338,8 @@ def test_t_copula_uniforms_and_df_estimation():
 def test_t_copula_in_every_simulation_model(simulator_name):
     import importlib
     from scipy.stats import norm
-    from power_analysis_simulations.simulation.copulas import copula_uniforms
-    simulator = getattr(importlib.import_module("power_analysis_simulations.simulation"), simulator_name)
+    from power_simulator.simulation.copulas import copula_uniforms
+    simulator = getattr(importlib.import_module("power_simulator.simulation"), simulator_name)
     # data with a t copula (df=3) and log-normal variables
     correlation = 0.6 * np.eye(4) + 0.4
     data = np.exp(0.5 * norm.ppf(copula_uniforms(correlation, 800, 0, 't', 3)))
@@ -356,7 +356,7 @@ def test_t_copula_in_every_simulation_model(simulator_name):
 
 
 def test_t_copula_df_needs_continuous_variables():
-    from power_analysis_simulations.simulation.zero_inflated import simulateZeroInflated
+    from power_simulator.simulation.zero_inflated import simulateZeroInflated
     data = np.exp(np.random.default_rng(0).normal(size=(50, 3)))
     data[:10, :2] = 0
     with pytest.raises(ValueError):

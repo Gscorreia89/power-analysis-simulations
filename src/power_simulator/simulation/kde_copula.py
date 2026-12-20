@@ -2,8 +2,8 @@ import numpy as np
 from joblib import Parallel, delayed, effective_n_jobs
 from scipy.special import ndtr
 from scipy.stats import norm, rankdata
-from power_analysis_simulations.simulation.zero_inflated import _pairwise_latent_correlations
-from power_analysis_simulations.simulation.copulas import (check_copula, copula_uniforms, covariance_factor, estimate_t_copula_df_from_data,
+from power_simulator.simulation.zero_inflated import _pairwise_latent_correlations
+from power_simulator.simulation.copulas import (check_copula, copula_uniforms, covariance_factor, estimate_t_copula_df_from_data,
                      factor_covariance, factor_variance)
 
 """

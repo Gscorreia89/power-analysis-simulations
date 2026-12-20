@@ -9,7 +9,7 @@ if "%SPHINXBUILD%" == "" (
 )
 set SOURCEDIR=source
 set BUILDDIR=build
-set SPHINXPROJ=power-analysis-simulations
+set SPHINXPROJ=power-simulator
 
 if "%1" == "" goto help
 

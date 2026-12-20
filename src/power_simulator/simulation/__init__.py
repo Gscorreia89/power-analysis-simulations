@@ -6,10 +6,10 @@ Generative models which are fitted to a dataset and used to simulate artificial 
  - kde_copula: kernel density estimate of the distribution of each variable, with a copula.
  - copulas: covariance estimators and dependence between variables (Gaussian and Student t copulas).
 """
-from power_analysis_simulations.simulation.lognormal import simulateLogNormal
-from power_analysis_simulations.simulation.zero_inflated import (simulateZeroInflated, fitZeroInflated,
+from power_simulator.simulation.lognormal import simulateLogNormal
+from power_simulator.simulation.zero_inflated import (simulateZeroInflated, fitZeroInflated,
                                                                  sampleZeroInflated)
-from power_analysis_simulations.simulation.kde_copula import simulateKDECopula, fitKDECopula, sampleKDECopula
+from power_simulator.simulation.kde_copula import simulateKDECopula, fitKDECopula, sampleKDECopula
 
 __all__ = ['simulateLogNormal', 'simulateZeroInflated', 'fitZeroInflated', 'sampleZeroInflated',
            'simulateKDECopula', 'fitKDECopula', 'sampleKDECopula']

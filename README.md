@@ -1,11 +1,19 @@
-# power-analysis-simulations
+# power-simulator
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Gscorreia89/power-analysis-simulations/master/docs/source/_static/power_simulator_logo_dark.svg">
+  <img src="https://raw.githubusercontent.com/Gscorreia89/power-analysis-simulations/master/docs/source/_static/power_simulator_logo.svg" alt="power-simulator logo" width="120" align="right">
+</picture>
+
+[![build](https://github.com/Gscorreia89/power-analysis-simulations/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/Gscorreia89/power-analysis-simulations/actions/workflows/tests.yml) ![Python 3.12 to 3.14](https://img.shields.io/badge/python-3.12--3.14-blue.svg) [![codecov](https://codecov.io/gh/Gscorreia89/power-analysis-simulations/branch/master/graph/badge.svg)](https://codecov.io/gh/Gscorreia89/power-analysis-simulations) [![Documentation Status](https://readthedocs.org/projects/power-simulator/badge/?version=latest)](https://power-simulator.readthedocs.io/en/latest/) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 Code library for generation of artificial data and simulation of statistical effects for power analysis and algorithm benchmark.
 
 Implementation and extension of the methods described in:
 
     Power Analysis and Sample Size Determination in Metabolic Phenotyping
 
-The package is `power_analysis_simulations` (in `src`):
+The package is `power_simulator` (in `src`):
 
 | Module | Contents |
 |---|---|
@@ -19,7 +27,7 @@ The package is `power_analysis_simulations` (in `src`):
 
 The simulation, effect and scoring functions can be re-used and mixed to develop simulation procedures to
 benchmark algorithms. The main functions can be imported from the package directly, for example
-`from power_analysis_simulations import power_analysis, simulateLogNormal`.
+`from power_simulator import power_analysis, simulateLogNormal`.
 
 ## Installation instructions
 Python 3.12 or later is required. Clone the repository and, from its folder, use pip:
@@ -44,7 +52,7 @@ The documentation is in `docs/source`. To build it:
 The main function is `power_analysis`:
 
     import numpy as np
-    from power_analysis_simulations import power_analysis
+    from power_simulator import power_analysis
 
     data = np.genfromtxt('TutorialData.csv', delimiter=',')   # samples in rows, variables in columns
     results = power_analysis(data[:, :10], effect_size=[0.2, 0.5, 0.8], sample_size=[20, 50, 100],
