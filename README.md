@@ -5,7 +5,7 @@
   <img src="https://raw.githubusercontent.com/Gscorreia89/power-analysis-simulations/master/docs/source/_static/power_simulator_logo.svg" alt="power-simulator logo" width="120" align="right">
 </picture>
 
-[![build](https://github.com/Gscorreia89/power-analysis-simulations/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/Gscorreia89/power-analysis-simulations/actions/workflows/tests.yml) ![Python 3.12 to 3.14](https://img.shields.io/badge/python-3.12--3.14-blue.svg) [![codecov](https://codecov.io/gh/Gscorreia89/power-analysis-simulations/branch/master/graph/badge.svg)](https://codecov.io/gh/Gscorreia89/power-analysis-simulations) [![Documentation Status](https://readthedocs.org/projects/power-simulator/badge/?version=latest)](https://power-simulator.readthedocs.io/en/latest/) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![build](https://github.com/Gscorreia89/power-analysis-simulations/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/Gscorreia89/power-analysis-simulations/actions/workflows/tests.yml) ![Python 3.12 to 3.14](https://img.shields.io/badge/python-3.12--3.14-blue.svg) [![codecov](https://codecov.io/gh/Gscorreia89/power-analysis-simulations/branch/master/graph/badge.svg)](https://codecov.io/gh/Gscorreia89/power-analysis-simulations) [![Documentation Status](https://readthedocs.org/projects/power-analysis-simulations/badge/?version=latest)](https://power-analysis-simulations.readthedocs.io/en/latest/) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 Code library for generation of artificial data and simulation of statistical effects for power analysis and algorithm benchmark.
 

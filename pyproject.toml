@@ -26,7 +26,7 @@ docs = ["sphinx>=7"]
 
 [project.urls]
 Homepage = "https://github.com/Gscorreia89/power-analysis-simulations/"
-Documentation = "https://power-simulator.readthedocs.io/en/latest/"
+Documentation = "https://power-analysis-simulations.readthedocs.io/en/latest/"
 
 [tool.setuptools.packages.find]
 where = ["src"]
