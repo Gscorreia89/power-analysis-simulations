@@ -11,7 +11,10 @@ Code library for generation of artificial data and simulation of statistical eff
 
 Implementation and extension of the methods described in:
 
-    Power Analysis and Sample Size Determination in Metabolic Phenotyping
+> Blaise, B. J.; Correia, G.; Tin, A.; Young, J. H.; Vergnaud, A.-C.; Lewis, M.; Pearce, J. T. M.; Elliott, P.;
+> Nicholson, J. K.; Holmes, E.; Ebbels, T. M. D. Power Analysis and Sample Size Determination in Metabolic
+> Phenotyping. *Analytical Chemistry* **2016**, 88 (10), 5179–5188.
+> [https://doi.org/10.1021/acs.analchem.6b00188](https://doi.org/10.1021/acs.analchem.6b00188)
 
 The package is `power_simulator` (in `src`):
 
