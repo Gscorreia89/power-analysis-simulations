@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "power-analysis-simulations"
+version = "0.2.0"
+description = "Code library for generation of artificial data and simulation of statistical effects for power analysis and algorithm benchmark."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Gonçalo Correia" }]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "scikit-learn>=1.8",
+    "joblib>=1.4.2",
+    "matplotlib>=3.9",
+    "pyChemometrics>=0.14",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+docs = ["sphinx>=7"]
+
+[project.urls]
+Homepage = "https://github.com/Gscorreia89/power-analysis-simulations/"
+Documentation = "http://power-analysis-simulations.readthedocs.io/en/stable/"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
