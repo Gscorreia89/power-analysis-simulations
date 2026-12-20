@@ -4,7 +4,7 @@
 # You can set these variables from the command line.
 SPHINXOPTS    =
 SPHINXBUILD   = python -msphinx
-SPHINXPROJ    = power-analysis-simulations
+SPHINXPROJ    = power-simulator
 SOURCEDIR     = source
 BUILDDIR      = build
 

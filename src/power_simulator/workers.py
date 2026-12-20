@@ -1,11 +1,11 @@
 import numpy as np
 import scipy.stats as scistats
 
-from power_analysis_simulations.effects import effect_cohen_d, effect_correlation, outcome_multiple_regression
-from power_analysis_simulations.regression import (oneway_anova_pvalues, univariate_linear_pvalues,
+from power_simulator.effects import effect_cohen_d, effect_correlation, outcome_multiple_regression
+from power_simulator.regression import (oneway_anova_pvalues, univariate_linear_pvalues,
                                                    univariate_logistic_pvalues, logistic_tests,
                                                    multiple_linear_regression)
-from power_analysis_simulations.scoring import (score_confusionmetrics, score_classification_metrics, score_metrics, adjust_pvalues,
+from power_simulator.scoring import (score_confusionmetrics, score_classification_metrics, score_metrics, adjust_pvalues,
                           multiple_testing_methods)
 
 """

@@ -7,7 +7,7 @@ A first example
 .. code-block:: python
 
     import numpy as np
-    from power_analysis_simulations import power_analysis
+    from power_simulator import power_analysis
 
     data = np.genfromtxt('TutorialData.csv', delimiter=',')   # samples in rows, variables in columns
 
@@ -149,7 +149,7 @@ The results
 
 ``power_analysis`` returns a list with one dictionary per variable or signature calculated. Each has:
 
-* one array per metric in :data:`~power_analysis_simulations.scoring.score_metrics` (``'True Positive Rate'``, which is the power,
+* one array per metric in :data:`~power_simulator.scoring.score_metrics` (``'True Positive Rate'``, which is the power,
   ``'False Positive Rate'``, ``'False Discovery Rate'``, ``'Accuracy'``, ``'F1'`` and others), of shape
   (number of effect sizes, number of sample sizes, ``n_repeats``);
 * ``'Effect Size'`` and ``'Sample Size'``, the values tested;
@@ -164,12 +164,12 @@ Precision of the results
 ------------------------
 
 The metrics are averages over a limited number of repeats.
-:func:`~power_analysis_simulations.scoring.metric_interval` returns the mean of a metric and its confidence
+:func:`~power_simulator.scoring.metric_interval` returns the mean of a metric and its confidence
 interval, for one variable or for the mean of all of them:
 
 .. code-block:: python
 
-    from power_analysis_simulations import metric_interval
+    from power_simulator import metric_interval
 
     interval = metric_interval(results, 'True Positive Rate', which_var=0)
     print(interval['mean'], interval['lower'], interval['upper'])
@@ -185,7 +185,7 @@ The ``plotting`` module has three plots of the output of ``power_analysis``:
 
 .. code-block:: python
 
-    from power_analysis_simulations import plot_metric_heatmap, plot_metric_curve, plot_metric_spectrum
+    from power_simulator import plot_metric_heatmap, plot_metric_curve, plot_metric_spectrum
 
     # one variable or signature: effect size against sample size, with a line at 0.8
     plot_metric_heatmap(results, which_var=0, metric='True Positive Rate')
@@ -212,7 +212,7 @@ Speed
 
   .. code-block:: python
 
-      from power_analysis_simulations import simulateLogNormal
+      from power_simulator import simulateLogNormal
 
       simulated = simulateLogNormal(data, 'Estimate', 5000, random_state=0, return_correlation=False)[0]
 

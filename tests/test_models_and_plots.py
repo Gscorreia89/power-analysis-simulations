@@ -3,9 +3,9 @@ import os
 import numpy as np
 import pytest
 
-from power_analysis_simulations.analysis import power_analysis
-from power_analysis_simulations.workers import anova_oneway_simulation, plsda_simulation
-from power_analysis_simulations.scoring import adjust_pvalues, score_classification_metrics, score_metrics
+from power_simulator.analysis import power_analysis
+from power_simulator.workers import anova_oneway_simulation, plsda_simulation
+from power_simulator.scoring import adjust_pvalues, score_classification_metrics, score_metrics
 
 DATA_FILE = os.path.join(os.path.dirname(__file__), os.pardir, 'TutorialData.csv')
 
@@ -153,7 +153,7 @@ def test_plots(tutorial_data):
     matplotlib = pytest.importorskip('matplotlib')
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    from power_analysis_simulations.plotting import plot_metric_curve, plot_metric_heatmap, plot_metric_spectrum
+    from power_simulator.plotting import plot_metric_curve, plot_metric_heatmap, plot_metric_spectrum
 
     data = tutorial_data[:, :8]
     output = power_analysis(data, np.array([0.2, 0.5, 0.8]), np.array([20, 50]), fakedata_size=500, n_repeats=5,
@@ -210,7 +210,7 @@ def test_worker_cells():
 
 
 def test_power_analysis_with_simulated_data(tutorial_data):
-    from power_analysis_simulations.simulation.lognormal import simulateLogNormal
+    from power_simulator.simulation.lognormal import simulateLogNormal
     data = tutorial_data[:, :10]
     simulated, correlation = simulateLogNormal(data, 'Estimate', 600, random_state=0, return_correlation=False)
     assert correlation is None
@@ -225,7 +225,7 @@ def test_power_analysis_with_simulated_data(tutorial_data):
 
 
 def test_power_analysis_weights_are_the_correlations(tutorial_data):
-    from power_analysis_simulations.analysis import _correlation_with
+    from power_simulator.analysis import _correlation_with
     data = np.array(tutorial_data[:300, :12])
     data[:, 3] = 1.0
     with np.errstate(all='ignore'):
@@ -240,7 +240,7 @@ def test_power_analysis_weights_are_the_correlations(tutorial_data):
 @pytest.mark.parametrize('shape', [(40, 6), (8, 20)])
 def test_covariance_factor_is_the_covariance_of_each_estimator(shape):
     from sklearn.covariance import OAS, LedoitWolf
-    from power_analysis_simulations.simulation.copulas import covariance_factor, draw_from_factor, factor_covariance, factor_variance
+    from power_simulator.simulation.copulas import covariance_factor, draw_from_factor, factor_covariance, factor_variance
     rng = np.random.default_rng(0)
     samples = rng.normal(size=shape) @ rng.normal(size=(shape[1], shape[1])) + rng.normal(size=shape[1])
     # the shrinkage estimators shrink the correlation matrix, and keep the variances of the sample covariance
@@ -266,8 +266,8 @@ def test_covariance_factor_is_the_covariance_of_each_estimator(shape):
 
 @pytest.mark.parametrize('covtype', ['Estimate', 'ShrinkageLedoitWolf', 'ShrinkageOAS', 'Diagonal'])
 def test_simulate_lognormal_has_the_covariance_of_the_log_data(covtype):
-    from power_analysis_simulations.simulation.copulas import covariance_factor, factor_covariance
-    from power_analysis_simulations.simulation.lognormal import simulateLogNormal
+    from power_simulator.simulation.copulas import covariance_factor, factor_covariance
+    from power_simulator.simulation.lognormal import simulateLogNormal
     rng = np.random.default_rng(0)
     data = np.exp(0.3 * rng.normal(size=(30, 5)) @ rng.normal(size=(5, 5)))
     covariance = factor_covariance(*covariance_factor(np.log(data), covtype))
@@ -283,8 +283,8 @@ def test_simulate_lognormal_has_the_covariance_of_the_log_data(covtype):
 
 def test_kde_copula_factor_is_its_correlation(tutorial_data):
     from scipy.stats import norm
-    from power_analysis_simulations.simulation.copulas import copula_uniforms, factor_covariance
-    from power_analysis_simulations.simulation.kde_copula import fitKDECopula
+    from power_simulator.simulation.copulas import copula_uniforms, factor_covariance
+    from power_simulator.simulation.kde_copula import fitKDECopula
     data = np.array(tutorial_data[:, :15])
     data[:, 4] = 3.0
     for covtype in ('Estimate', 'ShrinkageOAS', 'ShrinkageLedoitWolf', 'Diagonal'):
@@ -298,7 +298,7 @@ def test_kde_copula_factor_is_its_correlation(tutorial_data):
 
 def test_simulate_lognormal_many_variables_is_fast():
     import time
-    from power_analysis_simulations.simulation.lognormal import simulateLogNormal
+    from power_simulator.simulation.lognormal import simulateLogNormal
     data = np.exp(np.random.default_rng(0).normal(size=(40, 3000)))
     start = time.time()
     for covtype in ('Estimate', 'ShrinkageLedoitWolf', 'Diagonal'):

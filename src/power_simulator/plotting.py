@@ -1,6 +1,6 @@
 import numpy as np
 
-from power_analysis_simulations.scoring import metric_interval
+from power_simulator.scoring import metric_interval
 
 """
 Plots of the results of power_analysis. These require the matplotlib package.

@@ -2,9 +2,9 @@ import numpy as np
 import pytest
 import scipy.stats as scistats
 
-from power_analysis_simulations.simulation.zero_inflated import (_fit_positive_part, _inverse_glog,
+from power_simulator.simulation.zero_inflated import (_fit_positive_part, _inverse_glog,
                                                                  _moments_above_zero, _probability_below_zero)
-from power_analysis_simulations.workers import (anova_oneway_simulation, linear_regression_simulation,
+from power_simulator.workers import (anova_oneway_simulation, linear_regression_simulation,
                                                 linear_regression_multivariate_simulation)
 
 
@@ -50,7 +50,7 @@ def anticorrelated_pool():
 
 
 def test_correlated_variables_change_in_the_direction_of_their_correlation(anticorrelated_pool, monkeypatch):
-    import power_analysis_simulations.workers as workers
+    import power_simulator.workers as workers
     data, weight = anticorrelated_pool
     shifts = []
     original = workers.effect_cohen_d
@@ -80,7 +80,7 @@ def test_correlated_variables_change_in_the_direction_of_their_correlation(antic
 
 def test_plsda_effect_follows_the_correlation(anticorrelated_pool):
     pytest.importorskip('pyChemometrics')
-    from power_analysis_simulations.workers import plsda_simulation
+    from power_simulator.workers import plsda_simulation
     data, weight = anticorrelated_pool
     arguments = dict(n_repeats=60, n_components=2, random_state=1)
     mixed = plsda_simulation(data, 0, [0.3], [30], weight=weight, **arguments)
@@ -125,7 +125,7 @@ def test_zero_inflated_fit_matches_the_moments_of_the_part_above_zero():
 @pytest.mark.parametrize('scale, shift', [(1, 0), (1e-4, 0), (1, 1e7), (1e3, -5e8)])
 def test_oneway_anova_pvalues_match_scipy(scale, shift):
     import warnings
-    from power_analysis_simulations.regression import oneway_anova_pvalues
+    from power_simulator.regression import oneway_anova_pvalues
     rng = np.random.default_rng(0)
     data = rng.normal(size=(40, 300)) * scale + shift
     data[:15, :40] += scale
@@ -144,8 +144,8 @@ def test_oneway_anova_pvalues_match_scipy(scale, shift):
 
 
 def test_simulation_models_are_the_same_in_parallel(monkeypatch):
-    import power_analysis_simulations.simulation.zero_inflated as zero_inflated
-    from power_analysis_simulations import simulateKDECopula, simulateZeroInflated
+    import power_simulator.simulation.zero_inflated as zero_inflated
+    from power_simulator import simulateKDECopula, simulateZeroInflated
     rng = np.random.default_rng(1)
     data = np.exp(rng.normal(size=(60, 30)) + rng.normal(size=(60, 1)))
     data[rng.random(data.shape) < 0.15] = 0
@@ -159,8 +159,8 @@ def test_simulation_models_are_the_same_in_parallel(monkeypatch):
 
 
 def test_kde_copula_correlation_of_variables_with_zeros():
-    from power_analysis_simulations.simulation.kde_copula import fitKDECopula, sampleKDECopula
-    from power_analysis_simulations.simulation.zero_inflated import sampleZeroInflated
+    from power_simulator.simulation.kde_copula import fitKDECopula, sampleKDECopula
+    from power_simulator.simulation.zero_inflated import sampleZeroInflated
     truth = {'zero_probability': np.array([0.3, 0.5, 0.0]), 'lam': np.full(3, 0.5), 'mu': np.ones(3),
              'sigma': np.full(3, 0.8), 'copula': 'gaussian', 'df': None,
              'correlation': np.array([[1, 0.8, 0.6], [0.8, 1, 0.5], [0.6, 0.5, 1]])}
@@ -189,7 +189,7 @@ def test_kde_copula_correlation_of_variables_with_zeros():
 
 
 def test_metric_interval():
-    from power_analysis_simulations import metric_interval
+    from power_simulator import metric_interval
     rng = np.random.default_rng(0)
     # one variable, 0 or 1 in each repeat: Wilson score interval of a proportion
     hits = np.zeros((1, 2, 20))
@@ -240,7 +240,7 @@ def test_plots_show_the_interval():
     matplotlib = pytest.importorskip('matplotlib')
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    from power_analysis_simulations import plot_metric_curve, plot_metric_heatmap
+    from power_simulator import plot_metric_curve, plot_metric_heatmap
     pool = np.random.default_rng(0).normal(size=(2000, 4))
     output = [anova_oneway_simulation(pool, var, [0.2, 0.6], [15, 40, 80], n_repeats=12,
                                       modification_type='specified', random_state=var) for var in range(2)]

@@ -4,10 +4,10 @@ import tempfile
 from joblib import load, dump, Parallel, delayed, effective_n_jobs
 import numpy as np
 
-from power_analysis_simulations.simulation.lognormal import simulateLogNormal
-from power_analysis_simulations.simulation.zero_inflated import simulateZeroInflated
-from power_analysis_simulations.simulation.kde_copula import simulateKDECopula
-from power_analysis_simulations.workers import power_analysis_types
+from power_simulator.simulation.lognormal import simulateLogNormal
+from power_simulator.simulation.zero_inflated import simulateZeroInflated
+from power_simulator.simulation.kde_copula import simulateKDECopula
+from power_simulator.workers import power_analysis_types
 
 # Models with a continuous outcome: the sample size is the total number of samples
 _models_without_groups = ('Linear Regression', 'Multivariate Linear Regression', 'PLS Regression')

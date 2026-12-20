@@ -4,7 +4,7 @@ from scipy.optimize import least_squares, minimize_scalar
 from scipy.stats import norm
 from sklearn.covariance import LedoitWolf, OAS
 
-from power_analysis_simulations.simulation.copulas import check_copula, copula_uniforms, estimate_t_copula_df_from_data
+from power_simulator.simulation.copulas import check_copula, copula_uniforms, estimate_t_copula_df_from_data
 
 """
 Simulation of zero-inflated data, using a Gaussian copula with zero-inflated marginal distributions.

@@ -3,12 +3,12 @@ import pytest
 import scipy.stats as scistats
 from scipy.optimize import minimize
 
-from power_analysis_simulations.analysis import power_analysis
-from power_analysis_simulations.workers import (anova_oneway_simulation, linear_regression_simulation,
+from power_simulator.analysis import power_analysis
+from power_simulator.workers import (anova_oneway_simulation, linear_regression_simulation,
                                     logistic_regression_simulation, linear_regression_multivariate_simulation,
                                     power_analysis_types)
-from power_analysis_simulations.effects import effect_correlation, outcome_multiple_regression
-from power_analysis_simulations.regression import univariate_linear_pvalues, univariate_logistic_pvalues, multiple_linear_regression
+from power_simulator.effects import effect_correlation, outcome_multiple_regression
+from power_simulator.regression import univariate_linear_pvalues, univariate_logistic_pvalues, multiple_linear_regression
 
 
 @pytest.fixture(scope='module')
@@ -351,7 +351,7 @@ def factor_pool():
 
 def test_pls_regression_worker(factor_pool):
     pytest.importorskip('pyChemometrics')
-    from power_analysis_simulations.workers import pls_regression_simulation, pls_regression_metrics
+    from power_simulator.workers import pls_regression_simulation, pls_regression_metrics
     signature = np.arange(5)
     results = pls_regression_simulation(factor_pool, signature, [0, 0.3, 0.6], [30, 100], n_repeats=200,
                                         n_components=2, random_state=1)
@@ -377,7 +377,7 @@ def test_pls_regression_worker(factor_pool):
 
 def test_pls_regression_worker_arguments(factor_pool):
     pytest.importorskip('pyChemometrics')
-    from power_analysis_simulations.workers import pls_regression_simulation
+    from power_simulator.workers import pls_regression_simulation
     signature = np.arange(5)
     weight = np.corrcoef(factor_pool, rowvar=False)[:, 0]
     scree = pls_regression_simulation(factor_pool, signature, [0.6], [60], n_repeats=15, n_components=6,

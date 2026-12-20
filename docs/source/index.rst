@@ -1,5 +1,5 @@
-power-analysis-simulations
-==========================
+power-simulator
+===============
 
 Code library for the generation of artificial data and the simulation of statistical effects, for power
 analysis and algorithm benchmark. It implements and extends the methods described in *Power Analysis and
@@ -13,7 +13,7 @@ A power analysis by simulation has four steps:
 4. The result is scored against the effect which was added.
 
 Steps 2 to 4 are repeated for every combination of effect size and sample size. The function
-:func:`~power_analysis_simulations.analysis.power_analysis` does all of this. The functions of each step can also be used on their
+:func:`~power_simulator.analysis.power_analysis` does all of this. The functions of each step can also be used on their
 own to benchmark other methods.
 
 .. toctree::

@@ -1,4 +1,4 @@
-"""Sphinx configuration of the power-analysis-simulations documentation."""
+"""Sphinx configuration of the power-simulator documentation."""
 import os
 import re
 import sys
@@ -6,7 +6,7 @@ import sys
 # The package is in the src folder of the repository
 sys.path.insert(0, os.path.abspath(os.path.join('..', '..', 'src')))
 
-project = 'power-analysis-simulations'
+project = 'power-simulator'
 author = 'Gonçalo Correia'
 copyright = '2018, ' + author
 version = '0.2'
@@ -23,6 +23,9 @@ language = 'en'
 exclude_patterns = []
 pygments_style = 'sphinx'
 html_theme = 'alabaster'
+html_static_path = ['_static']
+html_logo = '_static/power_simulator_logo.svg'
+html_favicon = '_static/power_simulator_logo.svg'
 
 autodoc_member_order = 'bysource'
 # Optional dependencies, which are not required to build the documentation

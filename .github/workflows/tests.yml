@@ -15,6 +15,10 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Lets the Codecov upload identify the repository without a stored token
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -27,7 +31,16 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install ".[test]"
-      - run: pytest
+      - run: pytest --cov --cov-report=xml
+        env:
+          MPLBACKEND: Agg
+      - name: Upload coverage to Codecov
+        if: matrix.python-version == '3.13'
+        uses: codecov/codecov-action@v7
+        with:
+          flags: unittests
+          use_oidc: true
+          fail_ci_if_error: false
 
   # The oldest versions of the dependencies declared in pyproject.toml
   minimum-versions:

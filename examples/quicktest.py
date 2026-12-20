@@ -2,7 +2,7 @@ import os
 
 import numpy as np
 
-from power_analysis_simulations import power_analysis
+from power_simulator import power_analysis
 
 if __name__ == "__main__":
     data_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, 'TutorialData.csv')

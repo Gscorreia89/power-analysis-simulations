@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "power-analysis-simulations"
+name = "power-simulator"
 version = "0.2.0"
 description = "Code library for generation of artificial data and simulation of statistical effects for power analysis and algorithm benchmark."
 readme = "README.md"
@@ -21,12 +21,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "pytest-cov"]
 docs = ["sphinx>=7"]
 
 [project.urls]
 Homepage = "https://github.com/Gscorreia89/power-analysis-simulations/"
-Documentation = "http://power-analysis-simulations.readthedocs.io/en/stable/"
+Documentation = "https://power-simulator.readthedocs.io/en/latest/"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -34,3 +34,9 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.coverage.run]
+source = ["power_simulator"]
+
+[tool.coverage.report]
+show_missing = true
